@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔐 Signature Verification System</title>
+  
+  <!-- External Libraries -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --secondary-color: #34495e;
+      --accent-color: #3498db;
+      --success-color: #27ae60;
+      --danger-color: #e74c3c;
+      --warning-color: #f39c12;
+      --light-bg: #ecf0f1;
+      --white: #ffffff;
+      --text-dark: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #bdc3c7;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --shadow-hover: 0 8px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding: 2rem 0;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      color: var(--primary-color);
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .header .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-light);
+      font-weight: 400;
+    }
+
+    .research-badge {
+      display: inline-block;
+      background: var(--accent-color);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-header {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 1.5rem;
+      font-weight: 600;
+      font-size: 1.2rem;
+      text-align: center;
+    }
+
+    .card-body {
+      padding: 2rem;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title i {
+      color: var(--accent-color);
+    }
+
+    .form-label {
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .form-control {
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      background: var(--white);
+      transition: all 0.3s ease;
+      font-size: 1rem;
+      color: var(--text-dark);
+    }
+
+    .form-control:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+      outline: none;
+    }
+
+    .form-control::placeholder {
+      color: var(--text-light);
+    }
+
+    .btn {
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      font-size: 1rem;
+      border: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent-color);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2980b9;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .result {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: 8px;
+      font-weight: 500;
+      text-align: center;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid;
+    }
+
+    .result.success {
+      background: #d5f4e6;
+      color: var(--success-color);
+      border-color: var(--success-color);
+    }
+
+    .result.error {
+      background: #fadbd8;
+      color: var(--danger-color);
+      border-color: var(--danger-color);
+    }
+
+    .result.info {
+      background: #ebf3fd;
+      color: var(--accent-color);
+      border-color: var(--accent-color);
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      margin-top: 1rem;
+      padding: 1rem;
+    }
+
+    .spinner {
+      border: 3px solid var(--border-color);
+      border-radius: 50%;
+      border-top: 3px solid var(--accent-color);
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .upload-area {
+      border: 2px dashed var(--border-color);
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      background: var(--light-bg);
+      margin-bottom: 1rem;
+      cursor: pointer;
+    }
+
+    .upload-area:hover {
+      border-color: var(--accent-color);
+      background: #e8f4f8;
+    }
+
+    .upload-area.dragover {
+      border-color: var(--accent-color);
+      background: #e8f4f8;
+    }
+
+    .upload-icon {
+      font-size: 2rem;
+      color: var(--accent-color);
+      margin-bottom: 1rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      margin-top: 3rem;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-light);
+    }
+
+    .footer-content {
+      background: var(--white);
+      border-radius: 8px;
+      padding: 1.5rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .stat-card {
+      background: var(--white);
+      padding: 1.5rem;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .container {
+        padding: 1rem 0.5rem;
+      }
+      
+      .card-body {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header Section -->
+    <div class="header">
+      <h1><i class="fas fa-shield-alt"></i> Signature Verification System</h1>
+    </div>
+
+
+    <div class="row g-4">
+      <!-- Enroll User Card -->
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            <i class="fas fa-user-plus me-2"></i>User Enrollment
+          </div>
+          <div class="card-body">
+            <form id="enrollForm" enctype="multipart/form-data">
+              <div class="mb-4">
+                <label class="form-label">
+                  <i class="fas fa-user me-2"></i>Username
+                </label>
+                <input type="text" class="form-control" name="username" required 
+                       placeholder="Enter username for enrollment">
+              </div>
+              
+              <div class="mb-4">
+                <label class="form-label">
+                  <i class="fas fa-image me-2"></i>Signature Image
+                </label>
+                <div class="upload-area" id="enrollUploadArea">
+                  <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                  <p class="mb-2"><strong>Upload Signature Image</strong></p>
+                  <p class="text-muted small">Drag & drop or click to browse</p>
+                  <input type="file" class="form-control d-none" name="file" id="enrollFile" 
+                         accept="image/*" required>
+                </div>
+                <div id="enrollFileInfo" class="small text-muted mt-2"></div>
+              </div>
+              
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-user-plus me-2"></i>Enroll User
+              </button>
+            </form>
+            
+            <div class="loading" id="enrollLoading">
+              <div class="spinner"></div>
+              <p>Processing enrollment...</p>
+            </div>
+            
+            <div id="enrollResult" class="result"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verify Signature Card -->
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            <i class="fas fa-search me-2"></i>Signature Verification
+          </div>
+          <div class="card-body">
+            <form id="verifyForm" enctype="multipart/form-data">
+              <div class="mb-4">
+                <label class="form-label">
+                  <i class="fas fa-user me-2"></i>Username
+                </label>
+                <input type="text" class="form-control" name="username" required 
+                       placeholder="Enter username to verify">
+              </div>
+              
+              <div class="mb-4">
+                <label class="form-label">
+                  <i class="fas fa-image me-2"></i>Signature to Verify
+                </label>
+                <div class="upload-area" id="verifyUploadArea">
+                  <i class="fas fa-search upload-icon"></i>
+                  <p class="mb-2"><strong>Upload Signature for Analysis</strong></p>
+                  <p class="text-muted small">Drag & drop or click to browse</p>
+                  <input type="file" class="form-control d-none" name="file" id="verifyFile" 
+                         accept="image/*" required>
+                </div>
+                <div id="verifyFileInfo" class="small text-muted mt-2"></div>
+              </div>
+              
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-shield-alt me-2"></i>Verify Signature
+              </button>
+            </form>
+            
+            <div class="loading" id="verifyLoading">
+              <div class="spinner"></div>
+              <p>Analyzing signature with AI...</p>
+            </div>
+            
+            <div id="verifyResult" class="result"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <h5><i class="fas fa-shield-alt me-2"></i>Signature Verification System</h5>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <p class="mb-0">
+              <i class="fas fa-users me-2"></i>
+              <strong>Developed by:</strong> Hemanth Kumar B, Raghu Ram, Ram Kumar
+            </p>
+            <p class="mb-0 small">
+              <i class="fas fa-calendar me-1"></i>
+              Academic Year 2025
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script>
+    // Initialize application
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Signature Verification System initialized');
+    });
+
+    // File upload handling
+    function setupFileUpload(uploadAreaId, fileInputId, fileInfoId) {
+      const uploadArea = document.getElementById(uploadAreaId);
+      const fileInput = document.getElementById(fileInputId);
+      const fileInfo = document.getElementById(fileInfoId);
+
+      uploadArea.addEventListener('click', () => fileInput.click());
+      
+      uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+      });
+      
+      uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+      });
+      
+      uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          fileInput.files = files;
+          updateFileInfo(files[0], fileInfo);
+        }
+      });
+      
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+          updateFileInfo(e.target.files[0], fileInfo);
+        }
+      });
+    }
+
+    function updateFileInfo(file, fileInfoElement) {
+      const fileSize = (file.size / 1024 / 1024).toFixed(2);
+      fileInfoElement.innerHTML = `
+        <i class="fas fa-file-image me-1"></i>
+        <strong>${file.name}</strong> (${fileSize} MB)
+      `;
+    }
+
+    // Setup file uploads
+    setupFileUpload('enrollUploadArea', 'enrollFile', 'enrollFileInfo');
+    setupFileUpload('verifyUploadArea', 'verifyFile', 'verifyFileInfo');
+
+    // Enhanced form submission with loading states
+    function showLoading(loadingId) {
+      document.getElementById(loadingId).style.display = 'block';
+    }
+
+    function hideLoading(loadingId) {
+      document.getElementById(loadingId).style.display = 'none';
+    }
+
+    function showResult(resultId, message, type = 'info') {
+      const resultElement = document.getElementById(resultId);
+      resultElement.className = `result ${type}`;
+      resultElement.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+        ${message}
+      `;
+    }
+
+    // Enroll form submission
+    document.getElementById("enrollForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const username = formData.get('username');
+      const file = formData.get('file');
+      
+      if (!file || file.size === 0) {
+        showResult('enrollResult', 'Please select a signature image to upload', 'error');
+        return;
+      }
+      
+      showLoading('enrollLoading');
+      hideResult('enrollResult');
+      
+      try {
+        const response = await axios.post("/enroll", formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data'
+          }
+        });
+        
+        const data = response.data;
+        if (data.success) {
+          showResult('enrollResult', `✅ ${data.message}`, 'success');
+          // Reset form
+          e.target.reset();
+          document.getElementById('enrollFileInfo').innerHTML = '';
+        } else {
+          showResult('enrollResult', `❌ ${data.message}`, 'error');
+        }
+        
+      } catch (error) {
+        console.error('Enrollment error:', error);
+        const errorMessage = error.response?.data?.message || 'Error enrolling user. Please try again.';
+        showResult('enrollResult', `❌ ${errorMessage}`, 'error');
+      } finally {
+        hideLoading('enrollLoading');
+      }
+    });
+
+    // Verify form submission
+    document.getElementById("verifyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const username = formData.get('username');
+      const file = formData.get('file');
+      
+      if (!file || file.size === 0) {
+        showResult('verifyResult', 'Please select a signature image to verify', 'error');
+        return;
+      }
+      
+      showLoading('verifyLoading');
+      hideResult('verifyResult');
+      
+      try {
+        const response = await axios.post("/verify", formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data'
+          }
+        });
+        
+        const data = response.data;
+        if (data.success) {
+          const isGenuine = data.is_genuine;
+          const confidence = (data.confidence * 100).toFixed(1);
+          const details = data.details || '';
+          
+           let resultMessage = '';
+           if (isGenuine) {
+             resultMessage = `✅ <strong>Genuine Signature</strong><br>`;
+             resultMessage += `<small>Confidence: ${confidence}%</small>`;
+           } else {
+             resultMessage = `❌ <strong>Forged Signature</strong><br>`;
+             resultMessage += `<small>Confidence: ${confidence}%</small>`;
+           }
+          
+          showResult('verifyResult', resultMessage, isGenuine ? 'success' : 'error');
+          
+          // Reset form
+          e.target.reset();
+          document.getElementById('verifyFileInfo').innerHTML = '';
+        } else {
+          showResult('verifyResult', `❌ ${data.message}`, 'error');
+        }
+        
+      } catch (error) {
+        console.error('Verification error:', error);
+        const errorMessage = error.response?.data?.message || 'Error verifying signature. Please try again.';
+        showResult('verifyResult', `❌ ${errorMessage}`, 'error');
+      } finally {
+        hideLoading('verifyLoading');
+      }
+    });
+
+    function hideResult(resultId) {
+      const resultElement = document.getElementById(resultId);
+      resultElement.className = 'result';
+      resultElement.innerHTML = '';
+    }
+
+    // Add smooth scrolling for better UX
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+      // Ctrl/Cmd + Enter to submit forms
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        const activeElement = document.activeElement;
+        if (activeElement.closest('form')) {
+          activeElement.closest('form').dispatchEvent(new Event('submit'));
+        }
+      }
+    });
+  </script>
+</body>
+</html>
